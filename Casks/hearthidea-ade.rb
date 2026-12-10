@@ -13,15 +13,17 @@ cask "hearthidea-ade" do
   end
 
   depends_on arch: :arm64
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "HearthIDEA ADE.app"
 
   # The app is ad-hoc signed, not notarized yet: without this, Gatekeeper refuses to
   # open it. The download's SHA-256 is pinned above. Remove once releases are notarized.
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{appdir}/HearthIDEA ADE.app"]
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args:           ["-dr", "com.apple.quarantine", "{{appdir}}/HearthIDEA ADE.app"],
+        writable_paths: ["HearthIDEA ADE.app"],
+        writable_base:  :appdir
   end
 
   # ~/Library/Application Support/Hearth and ~/Library/Caches/Hearth are shared with

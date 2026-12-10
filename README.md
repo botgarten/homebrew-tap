@@ -7,6 +7,9 @@ brew install --cask botgarten/tap/hearthidea-ade
 brew upgrade --cask hearthidea-ade
 ```
 
+Installing by the full name trusts this one cask (Homebrew 6+ asks for trust on
+non-official taps); `brew upgrade` works afterwards.
+
 Apple Silicon, macOS 14 or later. The cask is updated automatically by the
 HearthIDEA ADE release workflow.
 
