@@ -1,0 +1,50 @@
+name: Update casks
+
+# Follows the latest (non-pre-release) GitHub release of HearthIDEA ADE: checks the
+# zip against its published SHA-256 and bumps version and sha256 in the cask.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: update-casks
+
+jobs:
+  hearthidea-ade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bump to the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: botgarten/hearthidea-ade
+          ASSET: hearthidea-macos-arm64.zip
+          CASK: Casks/hearthidea-ade.rb
+        run: |
+          set -euo pipefail
+          tag="$(gh release view --repo "$REPO" --json tagName --jq .tagName)"
+          version="${tag#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Latest release $tag is not a plain version, skipping."
+            exit 0
+          fi
+          current="$(sed -nE 's/^  version "(.*)"$/\1/p' "$CASK")"
+          if [[ "$current" == "$version" ]]; then
+            echo "hearthidea-ade is up to date ($version)."
+            exit 0
+          fi
+          dir="$(mktemp -d)"
+          gh release download "$tag" --repo "$REPO" --pattern "$ASSET" --pattern "$ASSET.sha256" --dir "$dir"
+          sha="$(awk '{print $1}' "$dir/$ASSET.sha256")"
+          [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || { echo "Invalid checksum file."; exit 1; }
+          echo "$sha  $dir/$ASSET" | sha256sum -c -
+          sed -i -E "s/^  version \".*\"$/  version \"$version\"/; s/^  sha256 \".*\"$/  sha256 \"$sha\"/" "$CASK"
+          git diff
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "hearthidea-ade $version"
+          git push
