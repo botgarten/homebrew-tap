@@ -1,6 +1,6 @@
 cask "hearthidea-ade" do
-  version "2.1.0"
-  sha256 "b78cf572dc61fdcf5937693678deb260aad6baa4b76eedc4adacfec904cdcdee"
+  version "2.2.1"
+  sha256 "ab4d59d095ad71b4f107cccdf0073cdeb672b266bc07de388d38e9d9ed449f20"
 
   url "https://github.com/botgarten/hearthidea-ade/releases/download/v#{version}/hearthidea-macos-arm64.zip"
   name "HearthIDEA ADE"
