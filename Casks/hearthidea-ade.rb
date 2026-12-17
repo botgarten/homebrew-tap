@@ -1,9 +1,9 @@
 cask "hearthidea-ade" do
-  version "2.10.0"
-  sha256 "40b94e64626257f1dea119fd1b6512848077be59b724c169e0203089aa32c185"
+  version "2.11.0"
+  sha256 "5ec4e4cfee5a342df89d7547e3328122f1c34dfdc5cbd06fb2cd5d3b088bec4f"
 
   url "https://github.com/botgarten/hearthidea-ade/releases/download/v#{version}/hearthidea-macos-arm64.zip"
-  name "HearthIDEA ADE"
+  name "HIDE"
   desc "Agentic development environment with sandboxed coding agents"
   homepage "https://botgarten.github.io/hearthidea-ade/"
 
@@ -15,14 +15,14 @@ cask "hearthidea-ade" do
   depends_on arch: :arm64
   depends_on macos: :sonoma
 
-  app "HearthIDEA ADE.app"
+  app "HIDE.app"
 
   # The app is ad-hoc signed, not notarized yet: without this, Gatekeeper refuses to
   # open it. The download's SHA-256 is pinned above. Remove once releases are notarized.
   postflight_steps do
     run "/usr/bin/xattr",
-        args:           ["-dr", "com.apple.quarantine", "{{appdir}}/HearthIDEA ADE.app"],
-        writable_paths: ["HearthIDEA ADE.app"],
+        args:           ["-dr", "com.apple.quarantine", "{{appdir}}/HIDE.app"],
+        writable_paths: ["HIDE.app"],
         writable_base:  :appdir
   end
 
