@@ -1,6 +1,6 @@
 name: Update casks
 
-# Follows the latest (non-pre-release) GitHub release of HearthIDEA ADE: checks the
+# Follows the latest (non-pre-release) GitHub release of HIDE: checks the
 # zip against its published SHA-256 and bumps version and sha256 in the cask.
 on:
   schedule:
@@ -43,6 +43,9 @@ jobs:
           [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || { echo "Invalid checksum file."; exit 1; }
           echo "$sha  $dir/$ASSET" | sha256sum -c -
           sed -i -E "s/^  version \".*\"$/  version \"$version\"/; s/^  sha256 \".*\"$/  sha256 \"$sha\"/" "$CASK"
+          # Releases after 2.10 contain "HIDE.app" (formerly "HearthIDEA ADE.app"): the name
+          # has to change together with the version. No-op once the cask is renamed.
+          sed -i -E 's/HearthIDEA ADE\.app/HIDE.app/g; s/^  name "HearthIDEA ADE"$/  name "HIDE"/' "$CASK"
           git diff
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
