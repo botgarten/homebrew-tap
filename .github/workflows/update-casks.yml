@@ -1,7 +1,7 @@
 name: Update casks
 
-# Follows the latest (non-pre-release) GitHub release of HIDE: checks the
-# zip against its published SHA-256 and bumps version and sha256 in the cask.
+# Follows the latest (non-pre-release) GitHub releases of HIDE and Denkink: checks
+# the download against its published SHA-256 and bumps version and sha256 in the cask.
 on:
   schedule:
     - cron: "17 * * * *"
@@ -50,4 +50,46 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "hearthidea-ade $version"
+          git push
+
+  denkink:
+    # One after the other, as both push to main.
+    needs: hearthidea-ade
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Bump to the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: botgarten/denkink
+          CASK: Casks/denkink.rb
+        run: |
+          set -euo pipefail
+          tag="$(gh release view --repo "$REPO" --json tagName --jq .tagName)"
+          version="${tag#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Latest release $tag is not a plain version, skipping."
+            exit 0
+          fi
+          asset="Denkink-$version-mac-arm64.dmg"
+          dir="$(mktemp -d)"
+          gh release download "$tag" --repo "$REPO" --pattern SHA256SUMS --dir "$dir"
+          sha="$(awk -v f="$asset" '$2 == f {print $1}' "$dir/SHA256SUMS")"
+          [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || { echo "Invalid checksum file."; exit 1; }
+          # The files of a release may be replaced under the same version, so both count.
+          if grep -qF "version \"$version\"" "$CASK" && grep -qF "sha256 \"$sha\"" "$CASK"; then
+            echo "denkink is up to date ($version)."
+            exit 0
+          fi
+          gh release download "$tag" --repo "$REPO" --pattern "$asset" --dir "$dir"
+          echo "$sha  $dir/$asset" | sha256sum -c -
+          sed -i -E "s/^  version \".*\"$/  version \"$version\"/; s/^  sha256 \".*\"$/  sha256 \"$sha\"/" "$CASK"
+          git diff
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "denkink $version"
           git push
