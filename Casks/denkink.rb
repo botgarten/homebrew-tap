@@ -1,6 +1,6 @@
 cask "denkink" do
-  version "0.2.0"
-  sha256 "9f651dfeea8690be6d41a3cc5e50b264d59de7c7ed9640dedbe81f1e13be9e23"
+  version "0.2.1"
+  sha256 "e72158bfef93721cbe00a7e9b081c57e594fd40fae2ac873efbd601e7d5d3de2"
 
   url "https://github.com/botgarten/denkink/releases/download/v#{version}/Denkink-#{version}-mac-arm64.dmg",
       verified: "github.com/botgarten/denkink/"
